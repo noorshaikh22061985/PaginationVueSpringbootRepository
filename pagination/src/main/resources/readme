@@ -1,0 +1,35 @@
+http://entelens:8080/api/icecreams
+http://entelens:8080/icecream.html
+http://localhost:5173/
+
+C:\Users\DELL>npm install axios
+
+added 23 packages in 4s
+
+6 packages are looking for funding
+  run `npm fund` for details
+npm notice
+npm notice New minor version of npm available! 11.6.2 -> 11.7.0
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v11.7.0
+npm notice To update run: npm install -g npm@11.7.0
+npm notice
+
+C:\Users\DELL>npm install axios
+
+up to date, audited 24 packages in 2s
+
+6 packages are looking for funding
+  run `npm fund` for details
+
+found 0 vulnerabilities
+
+
+goto the root directory:>
+npm create vite@latest icecream-ui
+✔ Framework: Vue
+✔ Variant: JavaScript (or TypeScript if you want)
+
+cd icecream-ui
+npm install
+
+http://localhost:5173

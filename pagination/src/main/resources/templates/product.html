@@ -1,0 +1,121 @@
+<template>
+  <div class="page">
+    <h2>🍨 Ice-Cream Store</h2>
+
+    <div class="grid">
+      <div
+        v-for="item in icecreams"
+        :key="item.id"
+        class="card"
+      >
+        <img
+          v-if="item.imageUrl"
+          :src="item.imageUrl"
+          alt="icecream"
+        />
+
+        <h4>{{ item.name }}</h4>
+        <p>{{ item.flavour }} • {{ item.category }}</p>
+
+        <div class="price">₹{{ item.price }}</div>
+
+        <div class="rating">
+          ⭐ {{ item.rating ?? 'N/A' }}
+        </div>
+      </div>
+    </div>
+
+    <!-- ✨ Lazy load trigger -->
+    <div ref="loader" class="loader">
+      <span v-if="loading">Loading more ice-creams...</span>
+      <span v-else-if="finished">No more ice-creams 🍦</span>
+    </div>
+  </div>
+</template>
+
+<script setup>
+import { ref, onMounted, onBeforeUnmount } from "vue";
+import axios from "axios";
+
+const icecreams = ref([]);
+const loading = ref(false);
+const finished = ref(false);
+const page = ref(0);
+const size = 30;
+
+const loader = ref(null);
+let observer;
+
+const loadIceCreams = async () => {
+  if (loading.value || finished.value) return;
+
+  loading.value = true;
+
+  const res = await axios.get(
+    "http://entelens:8080/api/icecreams",
+    { params: { page: page.value, size } }
+  );
+
+  if (res.data.content.length === 0) {
+    finished.value = true;
+  } else {
+    icecreams.value.push(...res.data.content);
+    page.value++;
+  }
+
+  loading.value = false;
+};
+
+onMounted(() => {
+  loadIceCreams();
+
+  observer = new IntersectionObserver(
+    ([entry]) => {
+      if (entry.isIntersecting) {
+        loadIceCreams();
+      }
+    },
+    { threshold: 1.0 }
+  );
+
+  observer.observe(loader.value);
+});
+
+onBeforeUnmount(() => {
+  observer?.disconnect();
+});
+</script>
+
+<style scoped>
+.page {
+  padding: 16px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 16px;
+}
+
+.card {
+  border: 1px solid #ddd;
+  padding: 12px;
+  border-radius: 8px;
+}
+
+img {
+  width: 100%;
+  height: 140px;
+  object-fit: cover;
+}
+
+.price {
+  font-weight: bold;
+}
+
+.loader {
+  height: 80px;
+  text-align: center;
+  margin-top: 20px;
+}
+</style>

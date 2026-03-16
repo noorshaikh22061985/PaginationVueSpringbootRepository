@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Ice-Cream Store</title>
+  <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+  <style>
+    body { font-family: Arial; padding: 20px; background: #f9f9f9; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; }
+    .card { background: #fff; padding: 12px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
+    .card img { width: 100%; height: 140px; object-fit: cover; border-radius: 8px; }
+    .loader { text-align: center; padding: 20px; color: gray; }
+  </style>
+</head>
+<body>
+
+	<div id="app">
+	  <h2>🍨 Ice-Cream Store</h2>
+
+	  <div class="grid">
+	    <div v-for="item in displayedIcecreams" :key="item.id" class="card">
+	      <img v-if="item.imageUrl" :src="item.imageUrl" :alt="item.name" loading="lazy">
+	      <h4>{{ item.name }}</h4>
+	      <p>{{ item.flavour }} • {{ item.category }}</p>
+	      <div class="price">₹{{ item.price }}</div>
+	      <div class="rating">⭐ {{ item.rating ?? 'N/A' }}</div>
+	    </div>
+	  </div>
+
+	  <div class="buttons" style="margin-top:20px;">
+	    <button @click="prevPage" :disabled="page === 0">Previous</button>
+	    <button @click="nextPage" :disabled="page >= totalPages - 1">Next</button>
+	    <span style="margin-left: 10px;">Page {{ page + 1 }} of {{ totalPages }}</span>
+	  </div>
+	</div>
+
+
+<script>
+	const { createApp, ref, onMounted } = Vue;
+
+	createApp({
+	  setup() {
+	    const displayedIcecreams = ref([]);
+	    const page = ref(0);
+	    const size = 10;
+	    const totalPages = ref(0);
+
+		const loadPage = async () => {
+		  const res = await axios.get("/api/icecreams", {
+		    params: { page: page.value, size }
+		  });
+		  console.log("Backend response:", res.data);
+		  displayedIcecreams.value = res.data.content || [];
+		  totalPages.value = res.data.totalPages || 1;
+		};
+
+
+	    const nextPage = () => {
+	      if (page.value < totalPages.value - 1) {
+	        page.value++;
+	        loadPage();
+	      }
+	    };
+
+	    const prevPage = () => {
+	      if (page.value > 0) {
+	        page.value--;
+	        loadPage();
+	      }
+	    };
+
+	    onMounted(loadPage);
+
+	    return { displayedIcecreams, page, totalPages, nextPage, prevPage };
+	  }
+	}).mount("#app");
+</script>
+
+</body>
+</html>
